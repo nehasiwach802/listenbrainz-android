@@ -18,11 +18,14 @@ interface UserRepository {
     suspend fun fetchUserCurrentPins(username: String?) : Resource<CurrentPins?>
     suspend fun fetchUserPins(username: String?) : Resource<AllPinnedRecordings?>
     //TODO: Move to artists VM once implemented
-    suspend fun getTopArtists(username: String?, rangeString: String = "all_time", count: Int = 25): Resource<TopArtists>
+    suspend fun getTopArtistsOfUser(username: String, rangeString: String = "all_time", count: Int = 25): Resource<TopArtists>
+    suspend fun getTopArtistsGlobally(rangeString: String = "all_time"): Resource<TopArtists>
+
     suspend fun getUserFeedback(username: String?, score: Int?): Resource<UserFeedback?>
     suspend fun getUserListeningActivity(username: String?, rangeString: String = "all_time"): Resource<UserListeningActivity?>
     suspend fun getGlobalListeningActivity(rangeString: String = "all_time"): Resource<UserListeningActivity?>
-    suspend fun getTopAlbums(username: String?, rangeString: String = "all_time" ,count: Int = 25): Resource<TopAlbums>
+    suspend fun getTopAlbumsOfUser(username: String, rangeString: String = "all_time" ,count: Int = 25): Resource<TopAlbums>
+    suspend fun getTopAlbumsGlobally(rangeString: String = "all_time", count : Int =25): Resource<TopAlbums>
     suspend fun getTopSongs(username: String?, rangeString: String = "all_time"): Resource<TopSongs>
     suspend fun getCreatedForYouPlaylists(username: String?): Resource<UserPlaylistPayload>
 }

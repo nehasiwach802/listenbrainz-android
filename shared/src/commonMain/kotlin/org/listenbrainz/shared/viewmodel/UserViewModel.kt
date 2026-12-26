@@ -55,6 +55,8 @@ import org.listenbrainz.shared.ui.screens.profile.stats.CategoryState
 import org.listenbrainz.shared.ui.screens.profile.stats.DataScope
 import org.listenbrainz.shared.ui.screens.profile.stats.StatsRange
 import org.listenbrainz.shared.model.user.Artist
+import org.listenbrainz.shared.model.user.TopAlbums
+import org.listenbrainz.shared.model.user.TopArtists
 import org.listenbrainz.shared.model.user.UserListeningActivity
 import org.listenbrainz.shared.util.Resource
 import org.listenbrainz.shared.util.LowMemorySignal
@@ -192,10 +194,14 @@ class UserViewModel(
         return coverArt
     }
 
-    private suspend fun getSimilarArtists(username: String?): List<Artist> {
+    private suspend fun getSimilarArtists(username: String): List<Artist> {
         val currentUsername = appPreferences.username.get()
-        val currentUserTopArtists = userRepository.getTopArtists(currentUsername, count = 100)
-        val userTopArtists = userRepository.getTopArtists(username, count = 100)
+        if (currentUsername.isNullOrEmpty() || username.isNullOrEmpty()) {
+            return emptyList()
+        }
+
+        val currentUserTopArtists = userRepository.getTopArtistsOfUser(currentUsername, count = 100)
+        val userTopArtists = userRepository.getTopArtistsOfUser(username, count = 100)
         val similarArtists = mutableListOf<Artist>()
         currentUserTopArtists.data?.payload?.artists?.map { currentUserTopArtist ->
             userTopArtists.data?.payload?.artists?.map { userTopArtist ->
@@ -480,27 +486,60 @@ class UserViewModel(
         range: StatsRange,
         dataScope: DataScope,
     ): Resource<*> = when (category) {
-        CategoryState.ARTISTS -> fetchStatsSection(
-            key = dataScope to range,
-            section = { it.topArtists },
-            withSection = { copy(topArtists = it) },
-        ) {
-            userRepository.getTopArtists(
-                username = username.takeIf {dataScope==DataScope.USER },
-                rangeString = range.apiIdenfier
-            )
-        }
+        CategoryState.ARTISTS ->
+            when(dataScope){
+                DataScope.USER -> fetchStatsSection(
+                    key = range,
+                    section ={it.userTopArtists},
+                    withSection = {copy(userTopArtists =it)},
+                ){
+                    if(username.isNullOrEmpty()){
+                        ResponseError.BadRequest().asResource<TopArtists>()
+                    }else{
+                        userRepository.getTopArtistsOfUser(
+                            username = username,
+                            rangeString = range.apiIdenfier
+                        )
+                    }
+                }
+                DataScope.GLOBAL -> fetchStatsSection(
+                    key= range,
+                    section ={it.globalTopArtists},
+                    withSection = {copy(globalTopArtists =it)}
+                ){
+                    userRepository.getTopArtistsGlobally(
+                        rangeString = range.apiIdenfier
+                    )
+                }
+            }
+        CategoryState.ALBUMS ->
+            when(dataScope){
+                DataScope.USER-> fetchStatsSection(
+                    key = range,
+                    section ={it.userTopAlbums},
+                    withSection = {copy(userTopAlbums =it)}
+                ){
+                    if(username.isNullOrEmpty()){
+                        ResponseError.BadRequest().asResource<TopAlbums>()
+                    }else{
+                        userRepository.getTopAlbumsOfUser(
+                            username = username,
+                            rangeString = range.apiIdenfier
+                        )
+                    }
+                }
+                DataScope.GLOBAL -> fetchStatsSection(
+                    key = range,
+                    section={ it.globalTopAlbums},
+                    withSection = {copy(globalTopAlbums =it)}
+                ){
+                    userRepository.getTopAlbumsGlobally(
+                        rangeString = range.apiIdenfier
+                    )
+                }
+            }
 
-        CategoryState.ALBUMS -> fetchStatsSection(
-            key = dataScope to range,
-            section = { it.topAlbums },
-            withSection = { copy(topAlbums = it) },
-        ) {
-            userRepository.getTopAlbums(
-                username = username.takeIf {dataScope==DataScope.USER },
-                rangeString = range.apiIdenfier
-            )
-        }
+
 
         CategoryState.SONGS -> fetchStatsSection(
             key = range,
