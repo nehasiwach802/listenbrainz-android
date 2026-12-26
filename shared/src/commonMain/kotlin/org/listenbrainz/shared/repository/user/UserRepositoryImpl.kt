@@ -42,17 +42,6 @@ class UserRepositoryImpl(
         service.getUserPins(username)
     }
 
-    override suspend fun getTopArtists(
-        username: String?,
-        rangeString: String,
-        count: Int
-    ): Resource<TopArtists> = parseResponse {
-        if (username.isNullOrEmpty()) {
-            service.getTopArtistGlobal(rangeString, count)
-        }else{
-            service.getTopArtistsOfUser(username, rangeString, count)
-        }
-    }
 
     override suspend fun getUserFeedback(username: String?, score: Int?): Resource<UserFeedback?> = parseResponse {
         failIf(username.isNullOrEmpty()) { ResponseError.BadRequest() }
@@ -71,16 +60,40 @@ class UserRepositoryImpl(
         service.getGlobalListeningActivity(rangeString)
     }
 
-    override suspend fun getTopAlbums(
-        username: String?,
+    override suspend fun getTopArtistsOfUser(
+        username: String,
         rangeString: String,
         count: Int
-    ): Resource<TopAlbums> = parseResponse {
-        if (username.isNullOrEmpty()) {
-            service.getTopAlbumGlobal(rangeString)
-        }else{
-            service.getTopAlbumsOfUser(username, rangeString)
+    ): Resource<TopArtists> = parseResponse {
+        failIf(username.isEmpty()){
+            ResponseError.BadRequest()
         }
+        service.getTopArtistsOfUser(username,rangeString)
+    }
+
+    override suspend fun getTopArtistsGlobally(rangeString: String): Resource<TopArtists> = parseResponse{
+        service.getTopArtistGlobal(rangeString)
+
+    }
+
+    override suspend fun getTopAlbumsOfUser(
+        username: String,
+        rangeString: String,
+        count: Int
+    ): Resource<TopAlbums> = parseResponse{
+        failIf(username.isEmpty()) {
+            ResponseError.BadRequest()
+        }
+        service.getTopAlbumsOfUser(username, rangeString)
+
+    }
+
+    override suspend fun getTopAlbumsGlobally(
+        rangeString: String,
+        count: Int
+    ): Resource<TopAlbums> = parseResponse{
+        service.getTopAlbumGlobal(rangeString)
+
     }
 
     override suspend fun getTopSongs(username: String?, rangeString: String): Resource<TopSongs> = parseResponse {

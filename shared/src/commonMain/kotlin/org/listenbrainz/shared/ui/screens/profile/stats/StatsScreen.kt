@@ -567,7 +567,11 @@ private fun TopItemsSection(
 
     when (uiState.selectedCategory) {
         CategoryState.ARTISTS -> StatsSection(
-            resource = uiState.topArtists[uiState.selectedDataScope to uiState.selectedRange],
+            resource = when(uiState.selectedDataScope){
+                DataScope.USER -> uiState.userTopArtists[uiState.selectedRange]
+                DataScope.GLOBAL -> uiState.globalTopArtists[uiState.selectedRange]
+
+            },
             errorTitle = "Couldn't load top artists",
             onRetry = onRetry,
             loading = loading
@@ -589,7 +593,10 @@ private fun TopItemsSection(
         }
 
         CategoryState.ALBUMS -> StatsSection(
-            resource = uiState.topAlbums[uiState.selectedDataScope to uiState.selectedRange],
+            resource = when(uiState.selectedDataScope){
+                DataScope.USER->uiState.userTopAlbums[uiState.selectedRange]
+                DataScope.GLOBAL -> uiState.globalTopAlbums[uiState.selectedRange]
+            },
             errorTitle = "Couldn't load top albums",
             onRetry = onRetry,
             loading = loading

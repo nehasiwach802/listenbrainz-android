@@ -77,8 +77,10 @@ data class StatsTabUIState(
     val selectedDataScope: DataScope = DataScope.USER,
     val selectedCategory: CategoryState = CategoryState.ARTISTS,
     val listeningActivity: Map<Pair<DataScope, StatsRange>, Resource<UserListeningActivity?>> = emptyMap(),
-    val topArtists: Map<Pair<DataScope, StatsRange>, Resource<TopArtists?>> = emptyMap(),
-    val topAlbums: Map<Pair<DataScope, StatsRange>, Resource<TopAlbums?>> = emptyMap(),
+    val userTopArtists: Map<StatsRange, Resource<TopArtists?>> = emptyMap(),
+    val globalTopArtists : Map<StatsRange, Resource<TopArtists?>> = emptyMap(),
+    val userTopAlbums: Map<StatsRange, Resource<TopAlbums?>> = emptyMap(),
+    val globalTopAlbums: Map<StatsRange, Resource<TopAlbums?>> = emptyMap(),
     val topSongs: Map<StatsRange, Resource<TopSongs?>> = emptyMap(),
 ) : ProfileTabUiState {
     // Failures stay on their sections so the selectors are always there to pick another range.
@@ -90,8 +92,14 @@ data class StatsTabUIState(
 
     val selectedTopItems: Resource<*>?
         get() = when (selectedCategory) {
-            CategoryState.ARTISTS -> topArtists[selectedDataScope to selectedRange]
-            CategoryState.ALBUMS -> topAlbums[selectedDataScope to selectedRange]
+            CategoryState.ARTISTS -> when(selectedDataScope){
+                DataScope.USER -> userTopArtists[selectedRange]
+                DataScope.GLOBAL -> globalTopArtists[selectedRange]
+            }
+            CategoryState.ALBUMS -> when(selectedDataScope){
+                DataScope.USER -> userTopAlbums[selectedRange]
+                DataScope.GLOBAL -> globalTopAlbums[selectedRange]
+            }
             CategoryState.SONGS -> topSongs[selectedRange]
         }
 
@@ -101,12 +109,10 @@ data class StatsTabUIState(
 
     fun retainingSelectedStats(): StatsTabUIState = copy(
         listeningActivity = listeningActivity.filterKeys { it == selectedDataScope to selectedRange },
-        topArtists = topArtists.filterKeys {
-            selectedCategory == CategoryState.ARTISTS && it == (selectedDataScope to selectedRange)
-        },
-        topAlbums = topAlbums.filterKeys {
-            selectedCategory == CategoryState.ALBUMS && it == (selectedDataScope to selectedRange)
-        },
+        userTopArtists = userTopArtists.filterKeys { selectedCategory== CategoryState.ARTISTS && selectedDataScope== DataScope.USER && it == selectedRange},
+        globalTopArtists = globalTopArtists.filterKeys { selectedCategory== CategoryState.ARTISTS && selectedDataScope== DataScope.GLOBAL && it == selectedRange},
+        userTopAlbums = userTopAlbums.filterKeys { selectedCategory== CategoryState.ALBUMS && selectedDataScope == DataScope.USER && it == selectedRange },
+        globalTopAlbums = globalTopAlbums.filterKeys { selectedCategory === CategoryState.ALBUMS && selectedDataScope== DataScope.GLOBAL && it == selectedRange },
         topSongs = topSongs.filterKeys {
             selectedCategory == CategoryState.SONGS && it == selectedRange
         },
