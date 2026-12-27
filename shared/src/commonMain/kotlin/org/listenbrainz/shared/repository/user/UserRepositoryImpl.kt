@@ -68,7 +68,7 @@ class UserRepositoryImpl(
         failIf(username.isEmpty()){
             ResponseError.BadRequest()
         }
-        service.getTopArtistsOfUser(username,rangeString)
+        service.getTopArtistsOfUser(username, rangeString, count)
     }
 
     override suspend fun getTopArtistsGlobally(rangeString: String): Resource<TopArtists> = parseResponse{
