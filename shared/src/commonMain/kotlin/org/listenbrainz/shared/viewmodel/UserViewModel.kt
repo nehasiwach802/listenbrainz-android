@@ -55,7 +55,6 @@ import org.listenbrainz.shared.ui.screens.profile.stats.CategoryState
 import org.listenbrainz.shared.ui.screens.profile.stats.DataScope
 import org.listenbrainz.shared.ui.screens.profile.stats.StatsRange
 import org.listenbrainz.shared.model.user.Artist
-import org.listenbrainz.shared.model.user.TopSongs
 import org.listenbrainz.shared.model.user.UserListeningActivity
 import org.listenbrainz.shared.util.Resource
 import org.listenbrainz.shared.util.LowMemorySignal
@@ -509,14 +508,11 @@ class UserViewModel(
                     key = range,
                     section = { it.userTopSongs },
                     withSection = { copy(userTopSongs = it) },
-                    ){ if(username.isNullOrEmpty()){
-                        ResponseError.BadRequest().asResource<TopSongs>()
-                    }else{
-                        userRepository.getTopSongsOfUser(
-                            username = username,
-                            rangeString = range.apiIdenfier
-                        )
-                    }
+                ) {
+                    userRepository.getTopSongsOfUser(
+                        username = username,
+                        rangeString = range.apiIdenfier
+                    )
                 }
                 DataScope.GLOBAL -> fetchStatsSection(
                     key = range,
