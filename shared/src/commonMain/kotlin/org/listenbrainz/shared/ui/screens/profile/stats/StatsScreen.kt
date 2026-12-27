@@ -522,22 +522,17 @@ private fun getListeningActivityLabels(range: StatsRange): Pair<String,String>?{
 
 
     }
-    return when(range){
-        StatsRange.THIS_WEEK-> {
-            val currDay = today
-            val preDay = today.minus(7,DateTimeUnit.DAY)
-
-            weekLabel(currDay) to weekLabel(preDay)
-        }
-        StatsRange.THIS_MONTH-> monthLabel(today) to monthLabel(today.minus(1, DateTimeUnit.MONTH))
-        StatsRange.THIS_YEAR-> today.year.toString() to (today.year -1).toString()
-        StatsRange.LAST_WEEK ->{
-            val lastDay =today.minus(7,DateTimeUnit.DAY)
-            val sLastDay = today.minus(14, DateTimeUnit.DAY)
-            weekLabel(lastDay) to weekLabel(sLastDay)
-        }
-        StatsRange.LAST_MONTH ->monthLabel(today.minus(1, DateTimeUnit.MONTH)) to monthLabel(today.minus(2, DateTimeUnit.MONTH))
-        StatsRange.LAST_YEAR -> (today.year -1).toString() to (today.year -2).toString()
+    return when (range) {
+        StatsRange.THIS_WEEK ->
+            weekLabel(today.minus(7, DateTimeUnit.DAY)) to weekLabel(today)
+        StatsRange.LAST_WEEK ->
+            weekLabel(today.minus(14, DateTimeUnit.DAY)) to weekLabel(today.minus(7, DateTimeUnit.DAY))
+        StatsRange.THIS_MONTH ->
+            monthLabel(today.minus(1, DateTimeUnit.MONTH)) to monthLabel(today)
+        StatsRange.LAST_MONTH ->
+            monthLabel(today.minus(2, DateTimeUnit.MONTH)) to monthLabel(today.minus(1, DateTimeUnit.MONTH))
+        StatsRange.THIS_YEAR -> (today.year - 1).toString() to today.year.toString()
+        StatsRange.LAST_YEAR -> (today.year - 2).toString() to (today.year - 1).toString()
         StatsRange.ALL_TIME -> null;
     }
 
