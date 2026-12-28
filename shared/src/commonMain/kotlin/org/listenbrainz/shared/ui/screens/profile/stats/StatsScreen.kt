@@ -88,9 +88,12 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.todayIn
 import org.listenbrainz.shared.ui.navigation.ScrollToTopHandler
 import kotlin.time.Clock
+import kotlin.time.Instant
 
 private const val TOP_ITEMS_COLLAPSED_COUNT = 5
 private const val NO_STATS_FOR_PERIOD = "There are no statistics available for this period."
@@ -365,7 +368,7 @@ private fun ListeningActivitySection(
                 message = NO_STATS_FOR_PERIOD
             )
         }  else {
-            val legendLabel = getListeningActivityLabels(range)
+            val legendLabel = getListeningActivityLabels(range,activity)
 
             legendLabel?.let { (firstLabel, secLabel) ->
                 Column(
@@ -505,28 +508,31 @@ private fun chartSplitIndex(range: StatsRange): Int = when (range) {
     StatsRange.THIS_YEAR -> 12
     StatsRange.ALL_TIME -> 0
 }
-private fun getListeningActivityLabels(range: StatsRange): Pair<String,String>?{
+private fun getListeningActivityLabels(range: StatsRange,activity: List<ListeningActivity?>): Pair<String,String>?{
     val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
     fun monthLabel(date: LocalDate): String {
         val month = date.month.name.lowercase().replaceFirstChar { it.uppercase() }
         return "$month ${date.year}"
     }
-    fun weekLabel(eDate: LocalDate): String{
-        val startDate= eDate.minus(6, DateTimeUnit.DAY)
+    fun weekLabel(fromTs: Int): String{
+        val startDate= Instant.fromEpochSeconds(fromTs.toLong()).toLocalDateTime(TimeZone.UTC).date
+        val endDate = startDate.plus(6, DateTimeUnit.DAY)
         fun format(date : LocalDate) :String{
             val month =date.month.name.take(3).lowercase().replaceFirstChar { it.uppercase() }
 
-            return "${date.dayOfMonth} $month ${date.year}"
+            return "${date.day} $month ${date.year}"
         }
-        return "${format(startDate)} - ${format(eDate)}"
+        return "${format(startDate)} - ${format(endDate)}"
 
 
     }
     return when (range) {
-        StatsRange.THIS_WEEK ->
-            weekLabel(today.minus(7, DateTimeUnit.DAY)) to weekLabel(today)
-        StatsRange.LAST_WEEK ->
-            weekLabel(today.minus(14, DateTimeUnit.DAY)) to weekLabel(today.minus(7, DateTimeUnit.DAY))
+        StatsRange.THIS_WEEK -> {
+            weekLabel(activity.firstOrNull()?.fromTs ?: return null) to weekLabel(activity.getOrNull(chartSplitIndex(range))?.fromTs ?: return null)
+        }
+        StatsRange.LAST_WEEK -> {
+            weekLabel(activity.firstOrNull()?.fromTs ?: return null) to weekLabel(activity.getOrNull(chartSplitIndex(range))?.fromTs ?: return null)
+        }
         StatsRange.THIS_MONTH ->
             monthLabel(today.minus(1, DateTimeUnit.MONTH)) to monthLabel(today)
         StatsRange.LAST_MONTH ->
